@@ -16,6 +16,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./Strategies/EngineersForWonders"), exports);
 __exportStar(require("./Strategies/HurryWithGreatEngineers"), exports);
+__exportStar(require("./Strategies/LeadWithGreatGenerals"), exports);
 __exportStar(require("./Strategies/ResearchWithGreatScientists"), exports);
 __exportStar(require("./Strategies/SettleGreatPeople"), exports);
 __exportStar(require("./Strategies/StartGoldenAgesWithGreatPeople"), exports);

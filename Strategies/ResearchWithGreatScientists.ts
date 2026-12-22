@@ -5,6 +5,7 @@ import Player from '@civ-clone/core-player/Player';
 import PlayerAction from '@civ-clone/core-player/PlayerAction';
 import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
 import Strategy from '@civ-clone/core-strategy/Strategy';
+import { PlayerResearchRegistry } from '@civ-clone/core-science/PlayerResearchRegistry';
 import Unit from '@civ-clone/core-unit/Unit';
 import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
 
@@ -12,6 +13,8 @@ import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
 export type ResearchWithGreatScientistsGame = {
   rules: RuleRegistry;
   units: UnitRegistry;
+  /** Each player's research, where the game has it: the order is given only while they research something. */
+  playerResearch?: PlayerResearchRegistry;
 };
 
 /** The `CompleteResearch` action `unit` is offered where it stands, or `null`. */
@@ -24,7 +27,7 @@ export const completeResearchFor = (unit: Unit): CompleteResearch | null =>
 
 /**
  * Before and after each of its turns, a computer player has each unit that is offered the Research order (a Great
- *  Scientist, while the player researches something) give it at once: the advance being researched is worth finishing
+ *  Scientist) give it at once while the player researches something: the advance being researched is worth finishing
  *  whatever it is, and a great person standing about does nothing. The units are taken in the order the game lists
  *  them, and no number is drawn.
  */
@@ -46,22 +49,29 @@ export class ResearchWithGreatScientists extends Strategy {
       return false;
     }
 
+    const player = action.player() as Player;
     let researched = 0;
 
-    this._game.units
-      .getByPlayer(action.player() as Player)
-      .forEach((unit: Unit): void => {
-        // Each in turn, as the first finishes the advance and the next is offered the order for the next advance only
-        //  once one is chosen.
-        const research = unit.destroyed() ? null : completeResearchFor(unit);
+    // The order is offered while nothing is being researched too, for a person to choose an advance first: a computer
+    //  player waits for its own choice, which the game asks for anyway.
+    if (
+      this._game.playerResearch?.getByPlayer(player)?.researching() === null
+    ) {
+      return false;
+    }
 
-        if (research === null) {
-          return;
-        }
+    this._game.units.getByPlayer(player).forEach((unit: Unit): void => {
+      // Each in turn, as the first finishes the advance and the next is offered the order for the next advance only
+      //  once one is chosen.
+      const research = unit.destroyed() ? null : completeResearchFor(unit);
 
-        unit.action(research);
-        researched++;
-      });
+      if (research === null) {
+        return;
+      }
+
+      unit.action(research);
+      researched++;
+    });
 
     return researched > 0;
   }

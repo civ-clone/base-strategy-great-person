@@ -60,7 +60,8 @@ a unit it can see of a barbarian or of a player without a ceasefire or peace wit
 `hasTreatyLevel`), so units of players at peace don't hold it up, unless the strategy says a tile is safe (a General's,
 where its soldiers stand).
 
-`registerGreatPersonStrategies(game, { hurry, trade, engineer, settle, patience, multipliers, generals })` registers
-them in the game's strategies: the Engineers' and Merchants' with `hurry` and `trade`, the Engineer specialists' given
-the `engineer` kind, settling great people with `settle` (`join` or `improve`), and the Generals' with `generals`. Importing this package registers
-nothing.
+`registerGreatPersonStrategies(game, { hurry, trade, engineer, shieldsCountMost, settle, patience, multipliers,
+generals })` registers them in the game's strategies: the Engineers' and Merchants' with `hurry` and `trade`, the
+Engineer specialists' given the `engineer` kind (while `shieldsCountMost(city)` says, by default while the city builds a
+Wonder), settling great people with `settle` (`join` or `improve`, after `patience` turns, with `multipliers` for
+joining), and the Generals' with `generals`. Importing this package registers nothing.

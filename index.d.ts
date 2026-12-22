@@ -1,5 +1,6 @@
 export * from './Strategies/EngineersForWonders';
 export * from './Strategies/HurryWithGreatEngineers';
+export * from './Strategies/LeadWithGreatGenerals';
 export * from './Strategies/ResearchWithGreatScientists';
 export * from './Strategies/SettleGreatPeople';
 export * from './Strategies/StartGoldenAgesWithGreatPeople';

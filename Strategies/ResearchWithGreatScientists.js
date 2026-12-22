@@ -15,7 +15,7 @@ const completeResearchFor = (unit) => {
 exports.completeResearchFor = completeResearchFor;
 /**
  * Before and after each of its turns, a computer player has each unit that is offered the Research order (a Great
- *  Scientist, while the player researches something) give it at once: the advance being researched is worth finishing
+ *  Scientist) give it at once while the player researches something: the advance being researched is worth finishing
  *  whatever it is, and a great person standing about does nothing. The units are taken in the order the game lists
  *  them, and no number is drawn.
  */
@@ -28,12 +28,19 @@ class ResearchWithGreatScientists extends Strategy_1.default {
         return action instanceof BeforeTurn_1.default || action instanceof AfterTurn_1.default;
     }
     attempt(action) {
+        var _a, _b;
         if (!this.handles(action)) {
             return false;
         }
+        const player = action.player();
         let researched = 0;
+        // The order is offered while nothing is being researched too, for a person to choose an advance first: a computer
+        //  player waits for its own choice, which the game asks for anyway.
+        if (((_b = (_a = this._game.playerResearch) === null || _a === void 0 ? void 0 : _a.getByPlayer(player)) === null || _b === void 0 ? void 0 : _b.researching()) === null) {
+            return false;
+        }
         this._game.units
-            .getByPlayer(action.player())
+            .getByPlayer(player)
             .forEach((unit) => {
             // Each in turn, as the first finishes the advance and the next is offered the order for the next advance only
             //  once one is chosen.
