@@ -15,13 +15,13 @@ jobs:
           node-version: 22
       # No lock file, so this tests what a consumer resolves, under pnpm's own checks: every dependency here is
       #  from npm. Nothing here needs a dependency's build script.
-      # pnpm already waits a day before installing a new release (1440 minutes is its default, written here to be
-      #  plain): this file's job is to exempt our own (@civ-clone), which are often only minutes old. Without it, a
-      #  package asked for by name is let through and the packages that depend on it keep the release before, so there
-      #  are two copies of it. The file is gitignored, so this writes it here.
+      # pnpm won't install a release until it's a day old, except our own (@civ-clone), which are often only minutes old.
+      #  The wait is strict: when no version older than a day fits, the install fails rather than take a newer one.
+      #  The file is gitignored, so this writes it.
       - run: |
           cat > pnpm-workspace.yaml <<'YAML'
           minimumReleaseAge: 1440
+          minimumReleaseAgeStrict: true
           minimumReleaseAgeExclude:
             - '@civ-clone/*'
           YAML
