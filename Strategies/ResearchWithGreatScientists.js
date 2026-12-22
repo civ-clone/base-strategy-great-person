@@ -39,9 +39,7 @@ class ResearchWithGreatScientists extends Strategy_1.default {
         if (((_b = (_a = this._game.playerResearch) === null || _a === void 0 ? void 0 : _a.getByPlayer(player)) === null || _b === void 0 ? void 0 : _b.researching()) === null) {
             return false;
         }
-        this._game.units
-            .getByPlayer(player)
-            .forEach((unit) => {
+        this._game.units.getByPlayer(player).forEach((unit) => {
             // Each in turn, as the first finishes the advance and the next is offered the order for the next advance only
             //  once one is chosen.
             const research = unit.destroyed() ? null : (0, exports.completeResearchFor)(unit);
