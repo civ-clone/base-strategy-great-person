@@ -252,6 +252,7 @@ describe('SettleGreatPeople', (): void => {
     }
 
     expect(scientist.destroyed()).to.equal(true);
+    expect(joinedTo(large, game)).to.eql({ GreatScientist: 1 });
     expect(game.tileImprovements.getByTile(world.get(7, 0))).to.have.length(0);
     expect(game.cityGrowth.getByCity(large).size()).to.equal(size);
   });

@@ -58,8 +58,8 @@ export interface GreatPersonStrategiesOptions {
  *  and great people start golden ages, gathering in one city for them. With `hurry`, a Great Engineer hurries a build
  *  first; with `trade`, a Great Merchant goes on a trade mission first; with `engineer`, citizens become Engineers while
  *  their city builds a Wonder; with `settle`, one with nothing better to do for `patience` turns joins a city, builds
- *  its great improvement, or chooses between them; with `generals`, Great Generals go with the largest stack at war, build Citadels near the
- *  border, or join a city with no war. Importing this package registers nothing.
+ *  its great improvement, or chooses between them; with `generals`, Great Generals go with the largest stack at war,
+ *  build Citadels near the border, or join a city with no war. Importing this package registers nothing.
  */
 export declare const registerGreatPersonStrategies: (
   game: GreatPersonStrategiesGame,

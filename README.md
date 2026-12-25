@@ -62,7 +62,11 @@ a unit it can see of a barbarian or of a player without a ceasefire or peace wit
 where its soldiers stand).
 
 `registerGreatPersonStrategies(game, { hurry, trade, engineer, shieldsCountMost, settle, patience, multipliers,
-losesNothing, generals })` registers them in the game's strategies: the Engineers' and Merchants' with `hurry` and `trade`, the
-Engineer specialists' given the `engineer` kind (while `shieldsCountMost(city)` says, by default while the city builds a
-Wonder), settling great people with `settle` (`join`, `improve` or `choose`, after `patience` turns, with `multipliers`
-for joining and `losesNothing` for choosing), and the Generals' with `generals`. Importing this package registers nothing.
+losesNothing, generals })` registers them in the game's strategies: the Engineers' and Merchants' with `hurry` and
+`trade`, the Engineer specialists' given the `engineer` kind (while `shieldsCountMost(city)` says, by default while the
+city builds a Wonder), settling great people with `settle` (`join`, `improve` or `choose`, after `patience` turns, with
+`multipliers` for joining and `losesNothing` for choosing), and the Generals' with `generals`. Importing this package
+registers nothing.
+
+By default `losesNothing` only passes a tile with no improvements at all, roads included, so by mid-game `choose` mostly
+joins. A rule set whose great improvements keep roads should pass its own, as the Great People add-on does.

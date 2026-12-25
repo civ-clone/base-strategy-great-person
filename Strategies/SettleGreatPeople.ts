@@ -68,8 +68,9 @@ export interface SettleGreatPeopleOptions {
    */
   multipliers?: (city: City, Kind: typeof GreatPerson) => number;
   /**
-   * Whether building a great improvement on `tile` takes nothing away from it, for `choose`: whether it has no tile
-   *  improvement at all, without. A set whose great improvements take the place of farming and mining alone says so.
+   * Whether building a great improvement on `tile` takes nothing away from it, for `choose`. By default, whether it has
+   *  no tile improvement at all, roads included; a set whose great improvements replace only farming and mining passes
+   *  its own.
    */
   losesNothing?: (tile: Tile) => boolean;
 }
