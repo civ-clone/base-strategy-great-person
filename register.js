@@ -17,11 +17,11 @@ const Priority_2 = require("@civ-clone/core-strategy/Rules/Priority");
  * Registers the computer players' strategies for great people in `game`: a Great Scientist does its Research at once,
  *  and great people start golden ages, gathering in one city for them. With `hurry`, a Great Engineer hurries a build
  *  first; with `trade`, a Great Merchant goes on a trade mission first; with `engineer`, citizens become Engineers while
- *  their city builds a Wonder; with `settle`, one with nothing better to do for `patience` turns joins a city or builds
- *  its great improvement; with `generals`, Great Generals go with the largest stack at war, build Citadels near the
+ *  their city builds a Wonder; with `settle`, one with nothing better to do for `patience` turns joins a city, builds
+ *  its great improvement, or chooses between them; with `generals`, Great Generals go with the largest stack at war, build Citadels near the
  *  border, or join a city with no war. Importing this package registers nothing.
  */
-const registerGreatPersonStrategies = (game, { hurry = false, trade = false, engineer, shieldsCountMost, settle, patience, multipliers, generals = false, } = {}) => {
+const registerGreatPersonStrategies = (game, { hurry = false, trade = false, engineer, shieldsCountMost, settle, patience, multipliers, losesNothing, generals = false, } = {}) => {
     const leading = generals
         ? new LeadWithGreatGenerals_1.default(game)
         : null, hurrying = hurry
@@ -38,6 +38,7 @@ const registerGreatPersonStrategies = (game, { hurry = false, trade = false, eng
             use: settle,
             patience,
             multipliers,
+            losesNothing,
             leave: used,
         })
         : null, leave = (unit) => { var _a; return used(unit) || ((_a = settling === null || settling === void 0 ? void 0 : settling.wants(unit)) !== null && _a !== void 0 ? _a : false); };

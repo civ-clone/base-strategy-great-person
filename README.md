@@ -36,8 +36,9 @@ How civ-clone's computer players use their great people, as strategies for `core
   the best city for its kind it can reach for good (`JoinAsGreatPerson`): the one with most buildings multiplying what
   it adds (`multipliers`, the set's own), then the largest, then the nearest. With `improve`, it builds its great
   improvement (`BuildGreatImprovement`) on the best free tile: one the best such city works, the nearest first, else
-  any of that city's tiles, then the next city's. The golden ages leave the
-  great people it settles.
+  any of that city's tiles, then the next city's. With `choose`, it builds on the best free tile one of those cities
+  works where building takes nothing away (`losesNothing`, by default a tile with no improvement at all), and joins
+  the best city where there is none. The golden ages leave the great people it settles.
 
 - `LeadWithGreatGenerals`: a computer player's Great Generals go where they help most. At war with a rival (met, no
   peace or ceasefire, not the barbarians), each General leads a stack of its soldiers it can reach, one General to a
@@ -61,7 +62,7 @@ a unit it can see of a barbarian or of a player without a ceasefire or peace wit
 where its soldiers stand).
 
 `registerGreatPersonStrategies(game, { hurry, trade, engineer, shieldsCountMost, settle, patience, multipliers,
-generals })` registers them in the game's strategies: the Engineers' and Merchants' with `hurry` and `trade`, the
+losesNothing, generals })` registers them in the game's strategies: the Engineers' and Merchants' with `hurry` and `trade`, the
 Engineer specialists' given the `engineer` kind (while `shieldsCountMost(city)` says, by default while the city builds a
-Wonder), settling great people with `settle` (`join` or `improve`, after `patience` turns, with `multipliers` for
-joining), and the Generals' with `generals`. Importing this package registers nothing.
+Wonder), settling great people with `settle` (`join`, `improve` or `choose`, after `patience` turns, with `multipliers`
+for joining and `losesNothing` for choosing), and the Generals' with `generals`. Importing this package registers nothing.
