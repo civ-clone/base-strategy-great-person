@@ -40,6 +40,7 @@ const setUp = async (
   options: {
     leave?: (unit: Unit) => boolean;
     multipliers?: (city: City, Kind: typeof GreatPerson) => number;
+    losesNothing?: (tile: Tile) => boolean;
   } = {}
 ) => {
   const row = await setUpRow(12),
@@ -206,6 +207,54 @@ describe('SettleGreatPeople', (): void => {
     expect(
       game.tileImprovements.getByTile(world.get(9, 0))[0]
     ).to.be.instanceOf(Academy);
+  });
+
+  it('should choose to build where that takes nothing away, and to join a city where nothing is free', async (): Promise<void> => {
+    let lost = (tile: Tile): boolean => tile.x() === 7;
+
+    const { game, large, strategy, turn, unit, world } = await setUp('choose', {
+        losesNothing: (tile: Tile): boolean => !lost(tile),
+      }),
+      engineer = unit(GreatEngineer, 3);
+
+    game.workedTiles.register(
+      new WorkedTile(world.get(7, 0), large),
+      new WorkedTile(world.get(9, 0), large)
+    );
+    turn();
+    turn();
+
+    // The nearer worked tile would lose something, so it builds on the other.
+    expect(xOf(strategy.targetFor(engineer))).to.equal(9);
+
+    for (let i = 0; i < 8 && !engineer.destroyed(); i++) {
+      turn();
+    }
+
+    expect(engineer.destroyed()).to.equal(true);
+    expect(
+      game.tileImprovements.getByTile(world.get(9, 0))[0]
+    ).to.be.instanceOf(Manufactory);
+
+    lost = (): boolean => true;
+
+    const scientist = unit(GreatScientist, 5),
+      size = game.cityGrowth.getByCity(large).size();
+
+    turn();
+    turn();
+
+    // Building anywhere would lose something, so it joins the largest city.
+    expect(xOf(strategy.targetFor(scientist))).to.equal(8);
+
+    for (let i = 0; i < 8 && !scientist.destroyed(); i++) {
+      turn();
+    }
+
+    expect(scientist.destroyed()).to.equal(true);
+    expect(joinedTo(large, game)).to.eql({ GreatScientist: 1 });
+    expect(game.tileImprovements.getByTile(world.get(7, 0))).to.have.length(0);
+    expect(game.cityGrowth.getByCity(large).size()).to.equal(size);
   });
 
   it("should build on no tile another player's city works, nor go where none is free", async (): Promise<void> => {

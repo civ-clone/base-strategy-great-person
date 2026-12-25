@@ -38,8 +38,11 @@ export type SettleGreatPeopleGame = WalkingGame & {
   workedTiles: WorkedTileRegistry;
 };
 
-/** What a great person with nothing better to do is used for: joining a city, or building its great improvement. */
-export type SettleUse = 'join' | 'improve';
+/**
+ * What a great person with nothing better to do is used for: joining a city, building its great improvement, or
+ *  choosing between them (`choose`): building where that takes nothing away, and joining otherwise.
+ */
+export type SettleUse = 'join' | 'improve' | 'choose';
 
 /** Options for `SettleGreatPeople`. */
 export interface SettleGreatPeopleOptions {
@@ -64,6 +67,12 @@ export interface SettleGreatPeopleOptions {
    *  for a kind is the one with most of them.
    */
   multipliers?: (city: City, Kind: typeof GreatPerson) => number;
+  /**
+   * Whether building a great improvement on `tile` takes nothing away from it, for `choose`. By default, whether it has
+   *  no tile improvement at all, roads included; a set whose great improvements replace only farming and mining passes
+   *  its own.
+   */
+  losesNothing?: (tile: Tile) => boolean;
 }
 
 /** The order of `Type` `unit` is offered where it stands, or `null`. */
@@ -80,14 +89,17 @@ const offered = <T>(unit: Unit, Type: new (...args: any[]) => T): T | null =>
  *  good: the one with most buildings multiplying what it adds (`multipliers`), then the largest, then the nearest. With
  *  `improve`, it builds its great improvement on the best free tile (`mayBuildGreatImprovement`) of the player's
  *  cities it can reach: one the largest city works first, then any of its tiles, then the next city's, the nearest
- *  first. It walks there out of danger (`walking`), gives the order once there with a move left, and stands down for
- *  the turn on the way; held up for `BLOCKED_TURNS` turns in a row, it gives that place up.
+ *  first. With `choose`, it builds on the best free tile one of those cities works that building on takes nothing
+ *  away from (`losesNothing`), in the same order, and joins the best city where there is none. It walks there out of
+ *  danger (`walking`), gives the order once there with a move left, and stands down for the turn on the way; held up
+ *  for `BLOCKED_TURNS` turns in a row, it gives that place up.
  */
 export class SettleGreatPeople extends Strategy {
   private _blocked: BlockedTargets<Tile> = new BlockedTargets();
   private _game: SettleGreatPeopleGame;
   private _kinds: (typeof GreatPerson)[];
   private _leave: (unit: Unit) => boolean;
+  private _losesNothing: (tile: Tile) => boolean;
   private _multipliers: (city: City, Kind: typeof GreatPerson) => number;
   private _patience: number;
   // The turn each great person started waiting, and the last turn it was still waiting. Not saved.
@@ -103,6 +115,8 @@ export class SettleGreatPeople extends Strategy {
       patience = 10,
       leave = (): boolean => false,
       multipliers = (): number => 0,
+      losesNothing = (tile: Tile): boolean =>
+        game.tileImprovements.getByTile(tile).length === 0,
     }: SettleGreatPeopleOptions
   ) {
     super(game.rules);
@@ -110,6 +124,7 @@ export class SettleGreatPeople extends Strategy {
     this._game = game;
     this._kinds = kinds;
     this._leave = leave;
+    this._losesNothing = losesNothing;
     this._multipliers = multipliers;
     this._patience = patience;
     this._use = use;
@@ -146,7 +161,7 @@ export class SettleGreatPeople extends Strategy {
       }
 
       const order = there()
-        ? this._use === 'join'
+        ? this.joins(target!)
           ? offered(unit, JoinAsGreatPerson)
           : offered(unit, BuildGreatImprovement)
         : null;
@@ -225,7 +240,19 @@ export class SettleGreatPeople extends Strategy {
       );
   }
 
-  /** Where `unit` goes: the best city's tile to join, or the best free tile to build on; `null` where there is none. */
+  /** Whether a great person at `target` joins the city there, rather than building on it. */
+  private joins(target: Tile): boolean {
+    return (
+      this._use === 'join' ||
+      (this._use === 'choose' && this._game.cities.getByTile(target) !== null)
+    );
+  }
+
+  /**
+   * Where `unit` goes: the best city's tile to join, or the best free tile to build on; `null` where there is none.
+   *  Choosing, the best free tile one of the cities works that building on takes nothing away from (`losesNothing`),
+   *  and the best city's tile where there is none.
+   */
   targetFor(unit: Unit): Tile | null {
     const cities = this.citiesFor(unit);
 
@@ -246,6 +273,23 @@ export class SettleGreatPeople extends Strategy {
             (a: Tile, b: Tile): number =>
               unit.tile().distanceFrom(a) - unit.tile().distanceFrom(b)
           )[0] ?? null;
+
+    if (this._use === 'choose') {
+      for (const city of cities) {
+        const tile = nearest(
+          this._game.workedTiles
+            .getByCity(city)
+            .map((worked): Tile => worked.tile())
+            .filter((tile: Tile): boolean => this._losesNothing(tile))
+        );
+
+        if (tile !== null) {
+          return tile;
+        }
+      }
+
+      return cities[0]?.tile() ?? null;
+    }
 
     for (const city of cities) {
       const tile =

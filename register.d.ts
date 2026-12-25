@@ -12,6 +12,7 @@ import City from '@civ-clone/core-city/City';
 import GreatPerson from '@civ-clone/core-great-person/GreatPerson';
 import Specialist from '@civ-clone/core-city/Specialist';
 import { StrategyRegistry } from '@civ-clone/core-strategy/StrategyRegistry';
+import Tile from '@civ-clone/core-world/Tile';
 /** What registering the strategies reads of a game. */
 export type GreatPersonStrategiesGame = ResearchWithGreatScientistsGame &
   StartGoldenAgesGame &
@@ -36,10 +37,12 @@ export interface GreatPersonStrategiesOptions {
   shieldsCountMost?: (city: City) => boolean;
   /**
    * What a great person with nothing better to do for `patience` turns is used for (`SettleGreatPeople`): joining a
-   *  city or building its great improvement. Without, it waits for a golden age. The game needs its cities' growth,
-   *  tile improvements, turn and worked tiles.
+   *  city, building its great improvement, or choosing between them (`choose`). Without, it waits for a golden age.
+   *  The game needs its cities' growth, tile improvements, turn and worked tiles.
    */
   settle?: SettleUse;
+  /** Whether building a great improvement on `tile` takes nothing away from it, for `choose`: none on it without. */
+  losesNothing?: (tile: Tile) => boolean;
   /** How many turns a great person waits for a better use before it is settled: 10 without. */
   patience?: number;
   /** How many of `city`'s buildings multiply what a great person of `Kind` adds, for joining: none without. */
@@ -54,9 +57,9 @@ export interface GreatPersonStrategiesOptions {
  * Registers the computer players' strategies for great people in `game`: a Great Scientist does its Research at once,
  *  and great people start golden ages, gathering in one city for them. With `hurry`, a Great Engineer hurries a build
  *  first; with `trade`, a Great Merchant goes on a trade mission first; with `engineer`, citizens become Engineers while
- *  their city builds a Wonder; with `settle`, one with nothing better to do for `patience` turns joins a city or builds
- *  its great improvement; with `generals`, Great Generals go with the largest stack at war, build Citadels near the
- *  border, or join a city with no war. Importing this package registers nothing.
+ *  their city builds a Wonder; with `settle`, one with nothing better to do for `patience` turns joins a city, builds
+ *  its great improvement, or chooses between them; with `generals`, Great Generals go with the largest stack at war,
+ *  build Citadels near the border, or join a city with no war. Importing this package registers nothing.
  */
 export declare const registerGreatPersonStrategies: (
   game: GreatPersonStrategiesGame,
@@ -68,6 +71,7 @@ export declare const registerGreatPersonStrategies: (
     settle,
     patience,
     multipliers,
+    losesNothing,
     generals,
   }?: GreatPersonStrategiesOptions
 ) => void;
